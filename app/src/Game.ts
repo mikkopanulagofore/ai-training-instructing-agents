@@ -1,51 +1,51 @@
 export class Game {
-    private _lastSymbol: string = ' ';
-    private _board: Board = new Board();
+    private lastPlayer = ' ';
+    private readonly board = new Board();
 
-    public Play(symbol: string, x: number, y: number) : void {
-        if (this._lastSymbol === ' ') {
+    public play(symbol: string, x: number, y: number) : void {
+        if (this.lastPlayer === ' ') {
             if (symbol === 'O') {
                 throw new Error("Invalid first player");
             }
         }
-        else if (symbol === this._lastSymbol) {
+        else if (symbol === this.lastPlayer) {
             throw new Error("Invalid next player");
         }
-        else if (this._board.TileAt(x, y).Symbol !== ' ') {
+        else if (this.board.tileAt(x, y).player !== ' ') {
             throw new Error("Invalid position");
         }
-        this._lastSymbol = symbol;
-        this._board.AddTileAt(symbol, x, y);
+        this.lastPlayer = symbol;
+        this.board.addtileAt(symbol, x, y);
     }
 
-    public Winner() : string {
-        if (this._board.TileAt(0, 0).Symbol !== ' ' &&
-                this._board.TileAt(0, 1).Symbol !== ' ' &&
-                this._board.TileAt(0, 2).Symbol !== ' ') {
-            if (this._board.TileAt(0, 0).Symbol ===
-                    this._board.TileAt(0, 1).Symbol &&
-                    this._board.TileAt(0, 2).Symbol === this._board.TileAt(0, 1).Symbol) {
-                return this._board.TileAt(0, 0).Symbol;
+    public winner() : string {
+        if (this.board.tileAt(0, 0).player !== ' ' &&
+                this.board.tileAt(0, 1).player !== ' ' &&
+                this.board.tileAt(0, 2).player !== ' ') {
+            if (this.board.tileAt(0, 0).player ===
+                    this.board.tileAt(0, 1).player &&
+                    this.board.tileAt(0, 2).player === this.board.tileAt(0, 1).player) {
+                return this.board.tileAt(0, 0).player;
             }
         }
-        if (this._board.TileAt(1, 0).Symbol !== ' ' &&
-                this._board.TileAt(1, 1).Symbol !== ' ' &&
-                this._board.TileAt(1, 2).Symbol !== ' ') {
-            if (this._board.TileAt(1, 0).Symbol ===
-                    this._board.TileAt(1, 1).Symbol &&
-                    this._board.TileAt(1, 2).Symbol ===
-                            this._board.TileAt(1, 1).Symbol) {
-                return this._board.TileAt(1, 0).Symbol;
+        if (this.board.tileAt(1, 0).player !== ' ' &&
+                this.board.tileAt(1, 1).player !== ' ' &&
+                this.board.tileAt(1, 2).player !== ' ') {
+            if (this.board.tileAt(1, 0).player ===
+                    this.board.tileAt(1, 1).player &&
+                    this.board.tileAt(1, 2).player ===
+                            this.board.tileAt(1, 1).player) {
+                return this.board.tileAt(1, 0).player;
             }
         }
-        if (this._board.TileAt(2, 0).Symbol !== ' ' &&
-                this._board.TileAt(2, 1).Symbol !== ' ' &&
-                this._board.TileAt(2, 2).Symbol !== ' ') {
-            if (this._board.TileAt(2, 0).Symbol ===
-                    this._board.TileAt(2, 1).Symbol &&
-                    this._board.TileAt(2, 2).Symbol ===
-                            this._board.TileAt(2, 1).Symbol) {
-                return this._board.TileAt(2, 0).Symbol;
+        if (this.board.tileAt(2, 0).player !== ' ' &&
+                this.board.tileAt(2, 1).player !== ' ' &&
+                this.board.tileAt(2, 2).player !== ' ') {
+            if (this.board.tileAt(2, 0).player ===
+                    this.board.tileAt(2, 1).player &&
+                    this.board.tileAt(2, 2).player ===
+                            this.board.tileAt(2, 1).player) {
+                return this.board.tileAt(2, 0).player;
             }
         }
 
@@ -55,14 +55,14 @@ export class Game {
 
 interface Tile
 {
-    X: number;
-    Y: number;
-    Symbol: string;
+    readonly x: number;
+    readonly y: number;
+    player: string;
 }
 
 class Board
 {
-    private _plays : Tile[] = [];
+    private readonly cells: Tile[] = [];
 
     constructor()
     {
@@ -70,18 +70,18 @@ class Board
         {
             for (let j = 0; j < 3; j++)
             {
-                const tile : Tile = {X :i, Y:j, Symbol:" "};
-                this._plays.push(tile);
+                const tile : Tile = { x: i, y: j, player: ' ' };
+                this.cells.push(tile);
             }
         }
     }
 
-    public TileAt(x:  number, y: number): Tile {
-        return this._plays.find((t:Tile) => t.X === x && t.Y === y)!
+    public tileAt(x:  number, y: number): Tile {
+        return this.cells.find((t) => t.x === x && t.y === y)!
     }
 
-    public AddTileAt(symbol: string, x: number, y: number) : void
+    public addtileAt(symbol: string, x: number, y: number) : void
     {
-        this._plays.find((t:Tile) => t.X === x && t.Y === y)!.Symbol = symbol;
+        this.cells.find((t) => t.x === x && t.y === y)!.player = symbol;
     }
 }
