@@ -27,7 +27,8 @@ export class Game {
     }
 
     public winner(): Player | null {
-        return findWinner(this.#board);
+        const status = this.status();
+        return status.kind === 'won' ? status.winner : null;
     }
 
     public status(): GameStatus {
