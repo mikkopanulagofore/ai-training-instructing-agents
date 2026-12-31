@@ -9,23 +9,23 @@ describe('TicTacToe game', () => {
     });
 
     it('should not allow player O to play first', () => {
-        expect(() => game.play('O', 0, 0)).toThrow();
+        expect(() => game.play('O', 0, 0)).toThrow('Invalid first player');
     });
 
     it('should not allow player x to play twice in a row', () =>{
         game.play('X', 0, 0);
-        expect(() => game.play('X', 1, 0)).toThrow();
+        expect(() => game.play('X', 1, 0)).toThrow('Invalid next player');
     });
     
     it('should not allow a player to play in last played position', () => {
         game.play('X', 0, 0);
-        expect(() => game.play('O', 0, 0)).toThrow();
+        expect(() => game.play('O', 0, 0)).toThrow('Invalid position');
     });
     
     it('should not allow a player to play in any played position', () => {
         game.play('X', 0, 0);
         game.play('O', 1, 0);
-        expect(() => game.play('X', 0, 0)).toThrow();
+        expect(() => game.play('X', 0, 0)).toThrow('Invalid position');
     });
     
     it('should declare player X as winner if it plays three in top row', () =>{
@@ -128,5 +128,19 @@ describe('TicTacToe game', () => {
         game.play('X', 0, 0);
 
         expect(game.winner()).toBeNull();
+    });
+
+    it('rejects a symbol that is not X or O', () => {
+        expect(() => game.play('Z' as never, 0, 0)).toThrow('Invalid player');
+        expect(() => game.play(' ' as never, 0, 0)).toThrow('Invalid player');
+    });
+
+    it('rejects a non-player symbol at compile time', () => {
+        // @ts-expect-error 'Z' is not a Player
+        expect(() => game.play('Z', 0, 0)).toThrow('Invalid player');
+    });
+
+    it('rejects off-board coordinates', () => {
+        expect(() => game.play('X', 3 as never, 0)).toThrow('Invalid position');
     });
 });

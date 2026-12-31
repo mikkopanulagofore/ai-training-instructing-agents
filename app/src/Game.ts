@@ -1,29 +1,26 @@
 import { Board } from './Board';
 import { findWinner } from './lines';
-import { isCoord, isPlayer, type Player } from './types';
+import { isCoord, isPlayer, type Coord, type Player } from './types';
 
 export class Game {
-    private lastPlayer = ' ';
+    private lastPlayer: Player | null = null;
     private readonly board = new Board();
 
-    public play(symbol: string, x: number, y: number): void {
-        if (!isPlayer(symbol)) {
+    public play(player: Player, x: Coord, y: Coord): void {
+        if (!isPlayer(player)) {
             throw new Error('Invalid player');
         }
         if (!isCoord(x) || !isCoord(y)) {
             throw new Error('Invalid position');
         }
-        if (this.lastPlayer === ' ') {
-            if (symbol === 'O') {
-                throw new Error('Invalid first player');
-            }
-        } else if (symbol === this.lastPlayer) {
-            throw new Error('Invalid next player');
-        } else if (this.board.cellAt(x, y) !== null) {
-            throw new Error('Invalid position');
+        if (this.lastPlayer === null && player !== 'X') {
+            throw new Error('Invalid first player');
         }
-        this.lastPlayer = symbol;
-        this.board.place(symbol, x, y);
+        if (player === this.lastPlayer) {
+            throw new Error('Invalid next player');
+        }
+        this.board.place(player, x, y);
+        this.lastPlayer = player;
     }
 
     public winner(): Player | null {
