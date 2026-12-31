@@ -3,8 +3,8 @@ import { findWinner } from './lines';
 import { isCoord, isPlayer, type Coord, type GameStatus, type Player } from './types';
 
 export class Game {
-    private lastPlayer: Player | null = null;
-    private readonly board = new Board();
+    #lastPlayer: Player | null = null;
+    readonly #board = new Board();
 
     public play(player: Player, x: Coord, y: Coord): void {
         if (this.status().kind !== 'in-progress') {
@@ -16,28 +16,28 @@ export class Game {
         if (!isCoord(x) || !isCoord(y)) {
             throw new Error('Invalid position');
         }
-        if (this.lastPlayer === null && player !== 'X') {
+        if (this.#lastPlayer === null && player !== 'X') {
             throw new Error('Invalid first player');
         }
-        if (player === this.lastPlayer) {
+        if (player === this.#lastPlayer) {
             throw new Error('Invalid next player');
         }
-        this.board.place(player, x, y);
-        this.lastPlayer = player;
+        this.#board.place(player, x, y);
+        this.#lastPlayer = player;
     }
 
     public winner(): Player | null {
-        return findWinner(this.board);
+        return findWinner(this.#board);
     }
 
     public status(): GameStatus {
-        const winner = findWinner(this.board);
+        const winner = findWinner(this.#board);
         if (winner !== null) {
             return { kind: 'won', winner };
         }
-        if (this.board.isFull()) {
+        if (this.#board.isFull()) {
             return { kind: 'draw' };
         }
-        return { kind: 'in-progress', nextPlayer: this.lastPlayer === 'X' ? 'O' : 'X' };
+        return { kind: 'in-progress', nextPlayer: this.#lastPlayer === 'X' ? 'O' : 'X' };
     }
 }

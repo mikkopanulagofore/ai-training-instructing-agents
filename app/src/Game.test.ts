@@ -183,4 +183,10 @@ describe('TicTacToe game', () => {
             expect(game.status()).toEqual({ kind: 'won', winner: 'X' });
         });
     });
+
+    it('does not expose its board or turn state to JS callers', () => {
+        game.play('X', 0, 0);
+        expect(Object.keys(game)).toEqual([]);
+        expect((game as unknown as Record<string, unknown>)['board']).toBeUndefined();
+    });
 });
