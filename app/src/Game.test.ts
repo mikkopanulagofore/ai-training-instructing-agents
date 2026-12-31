@@ -1,5 +1,6 @@
 
 import { Game } from "./Game"
+import type { Coord, Player } from "./types"
 
 describe('TicTacToe game', () => {
     let game : Game;
@@ -142,5 +143,44 @@ describe('TicTacToe game', () => {
 
     it('rejects off-board coordinates', () => {
         expect(() => game.play('X', 3 as never, 0)).toThrow('Invalid position');
+    });
+
+    describe('status', () => {
+        type Move = readonly [Player, Coord, Coord];
+        const playAll = (moves: readonly Move[]): void => {
+            for (const [p, x, y] of moves) {
+                game.play(p, x, y);
+            }
+        };
+        const topRowXWin: readonly Move[] = [['X', 0, 0], ['O', 1, 0], ['X', 0, 1], ['O', 1, 1], ['X', 0, 2]];
+
+        it('a new game is in progress with X to move', () => {
+            expect(game.status()).toEqual({ kind: 'in-progress', nextPlayer: 'X' });
+            game.play('X', 0, 0);
+            expect(game.status()).toEqual({ kind: 'in-progress', nextPlayer: 'O' });
+        });
+
+        it('reports a win', () => {
+            playAll(topRowXWin);
+            expect(game.status()).toEqual({ kind: 'won', winner: 'X' });
+        });
+
+        it('rejects moves after a win', () => {
+            playAll(topRowXWin);
+            expect(() => game.play('O', 2, 2)).toThrow('Game is over');
+        });
+
+        it('reports a draw', () => {
+            playAll([['X', 0, 0], ['O', 0, 1], ['X', 0, 2], ['O', 1, 1], ['X', 1, 0],
+                ['O', 2, 0], ['X', 1, 2], ['O', 2, 2], ['X', 2, 1]]);
+            expect(game.status()).toEqual({ kind: 'draw' });
+            expect(() => game.play('O', 0, 0)).toThrow('Game is over');
+        });
+
+        it('a win that fills the board is a win, not a draw', () => {
+            playAll([['X', 0, 0], ['O', 0, 1], ['X', 0, 2], ['O', 1, 0], ['X', 1, 1],
+                ['O', 2, 2], ['X', 1, 2], ['O', 2, 1], ['X', 2, 0]]);
+            expect(game.status()).toEqual({ kind: 'won', winner: 'X' });
+        });
     });
 });

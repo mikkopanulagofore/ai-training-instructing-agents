@@ -9,3 +9,8 @@ export function isPlayer(value: unknown): value is Player {
 export function isCoord(value: unknown): value is Coord {
     return value === 0 || value === 1 || value === 2;
 }
+
+export type GameStatus =
+    | { readonly kind: 'in-progress'; readonly nextPlayer: Player }
+    | { readonly kind: 'won'; readonly winner: Player }
+    | { readonly kind: 'draw' };

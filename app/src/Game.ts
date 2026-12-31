@@ -1,12 +1,15 @@
 import { Board } from './Board';
 import { findWinner } from './lines';
-import { isCoord, isPlayer, type Coord, type Player } from './types';
+import { isCoord, isPlayer, type Coord, type GameStatus, type Player } from './types';
 
 export class Game {
     private lastPlayer: Player | null = null;
     private readonly board = new Board();
 
     public play(player: Player, x: Coord, y: Coord): void {
+        if (this.status().kind !== 'in-progress') {
+            throw new Error('Game is over');
+        }
         if (!isPlayer(player)) {
             throw new Error('Invalid player');
         }
@@ -25,5 +28,16 @@ export class Game {
 
     public winner(): Player | null {
         return findWinner(this.board);
+    }
+
+    public status(): GameStatus {
+        const winner = findWinner(this.board);
+        if (winner !== null) {
+            return { kind: 'won', winner };
+        }
+        if (this.board.isFull()) {
+            return { kind: 'draw' };
+        }
+        return { kind: 'in-progress', nextPlayer: this.lastPlayer === 'X' ? 'O' : 'X' };
     }
 }
