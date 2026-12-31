@@ -102,4 +102,31 @@ describe('TicTacToe game', () => {
         
         expect(winner).toBe("O");
     });
+
+    it('declares X winner on the left column', () => {
+        game.play('X', 0, 0);
+        game.play('O', 0, 1);
+        game.play('X', 1, 0);
+        game.play('O', 1, 1);
+        game.play('X', 2, 0);
+
+        expect(game.winner()).toBe('X');
+    });
+
+    it('declares O winner on the anti-diagonal', () => {
+        game.play('X', 0, 0);
+        game.play('O', 0, 2);
+        game.play('X', 1, 0);
+        game.play('O', 1, 1);
+        game.play('X', 2, 2);
+        game.play('O', 2, 0);
+
+        expect(game.winner()).toBe('O');
+    });
+
+    it('no winner yet returns null', () => {
+        game.play('X', 0, 0);
+
+        expect(game.winner()).toBeNull();
+    });
 });

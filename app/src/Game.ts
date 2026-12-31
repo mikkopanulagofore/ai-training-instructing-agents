@@ -1,7 +1,6 @@
 import { Board } from './Board';
-import { isCoord, isPlayer, type Coord } from './types';
-
-const ROWS: readonly Coord[] = [0, 1, 2];
+import { findWinner } from './lines';
+import { isCoord, isPlayer, type Player } from './types';
 
 export class Game {
     private lastPlayer = ' ';
@@ -27,13 +26,7 @@ export class Game {
         this.board.place(symbol, x, y);
     }
 
-    public winner(): string {
-        for (const x of ROWS) {
-            const first = this.board.cellAt(x, 0);
-            if (first !== null && first === this.board.cellAt(x, 1) && first === this.board.cellAt(x, 2)) {
-                return first;
-            }
-        }
-        return ' ';
+    public winner(): Player | null {
+        return findWinner(this.board);
     }
 }
